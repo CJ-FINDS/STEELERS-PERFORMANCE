@@ -289,7 +289,7 @@ const CFG={
 const GROUPS=[
 {label:"TENURED AGENTS",short:"TENURED",key:"t",red:.94,org:.97,names:["Chino Albarracin","Blessy Anne Opamin","Kint Mabayo","Dean John Mawili","Gestoni Cobar"]},
 {label:"31-90 DAYS",short:"31-90 DAYS",key:"m",red:.91,org:.93,names:["Rommel Gepitulan","Joann Paler","Carla Lynn Lanada","Archellie Recinto","Dinece Ambra Estella","Julie Luz Baloy","Justine Bustillon"]},
-{label:"BELOW 30 DAYS",short:"BELOW 30 DAYS",key:"n",red:.87,org:.91,names:["Jade Cabiles","Mark Montano","Jag Vosotros"]}];
+{label:"BELOW 30 DAYS",short:"BELOW 30 DAYS",key:"n",red:.87,org:.91,names:["Mark Montano","Jag Vosotros"]}];
 const HDR=["Agent Name","Voice Answered","Voice Answered AHT","Voice CSAT","Voice FCR","Voice Agent Resolution","Voice Answered Take Rate (calibrated)","Voice Answered Transfer to Survey % (calibrated)","Voice Handled Transfer % (calibrated)","Status - Pay to Performance","Voice Sentiment Trend Avg","Revenue - Bookings (Post Recoup)","Revenue - ACQ + CROSS (Post Recoup)","Revenue - REN (Post Recoup)"];
 const PCT=["voicefcr","voiceagentresolution","voiceansweredtakeratecalibrated","voiceansweredtransfertosurveycalibrated","voicehandledtransfercalibrated","statuspaytoperformance"];
 const norm=s=>String(s==null?"":s).toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -455,7 +455,7 @@ let cs={rows:[]},csLocalTs=0,csSel=null,csView="team";
 let tr={rows:[]},trLocalTs=0;   // separate store for TREND tab → trend.json
 let atSel=null;
 let sheetMode="cs";              // which data the sheet modal is editing: "cs" | "trend"
-const AG_ALIAS={carlalanada:"carlalynnlanada",jaycabiles:"jadecabiles"};
+const AG_ALIAS={carlalanada:"carlalynnlanada"};
 const agKey=s=>{const n=norm(s);return AG_ALIAS[n]||n};
 let csOldPub=false;
 const isOldFmt=rows=>!!(rows&&rows[1]&&/^c\d+$/.test(String(rows[1][0]||""))&&!(rows[0]||[]).some(x=>norm(x).includes("date")));
