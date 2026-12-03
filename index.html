@@ -362,7 +362,7 @@ $id("kpi").innerHTML="<thead><tr><th>METRIC</th><th style='text-align:right'>ACT
 `<tr><td>Days Worked</td><td class="v" colspan="2">${inp("dw",days.w)}</td></tr>`+
 `<tr><td>Days Scheduled</td><td class="v" colspan="2">${inp("ds",days.s)}</td></tr>`+
 row3("TAKE RATE",P(take),"",below(take,CFG.takeTarget))+row3("AHT",N(aht),sp(s[0]),above(aht,CFG.ahtTarget))+row3("CSAT",N(csat,2),sp(s[1]),below(csat,CFG.csatTarget))+row3("VRR",P(res),sp(s[2]),vrrC(res,cur))+row3("TRANSFER%",P(xfer),sp(s[3]),above(xfer,CFG.transferMax))+row3("P2P",P(pay),sp(s[4]),p2pC(pay))+
-`<tr><td>ABSENCE</td><td class="v">${inp("da",days.a)}</td><td class="v">${ab(days.a)}</td></tr><tr><td>LATE</td><td class="v">${inp("dl",days.l)}</td><td class="v">${ab(days.l)}</td></tr>`+
+`<tr><td>ABSENCE</td><td class="v">${inp("da",days.a)}</td><td class="v">${sp(absScore(days.a))}</td></tr><tr><td>LATE</td><td class="v">${inp("dl",days.l)}</td><td class="v">${sp(lateScore(days.l))}</td></tr>`+
 row3("MULTIPLIER","",sp(mult))+row3("PERCENTAGE","",sp(pcnt))+row3("INITIAL KPI","",$(initial))+row3("FINAL KPI","",$(ok(initial)&&ok(mult)?mult*initial:NaN))+row3("QUALIFIED?","",badge(q2,d2))+"</tbody>";
 const bind=(id,key,conv)=>{const el=$id(id);
  el.onclick=()=>{if(!unlocked)askPw(render)};
