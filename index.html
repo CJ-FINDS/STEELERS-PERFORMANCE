@@ -278,12 +278,12 @@ const PW_HASH=1692183746526809;
 const hash=(s,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
 h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 const CFG={
- takeTarget:.36, vrrRed:.92, passRateTarget:.6, fcrPassTarget:.88, acqTarget:5.85, csatTarget:4.9, p2pTarget:.85, fcrTarget:.87, ahtTarget:960, xferSurveyRed:.55, transferMax:.12,
+ takeTarget:.36, vrrRed:.92, passRateTarget:.6, fcrPassTarget:.88, acqTarget:5.85, csatTarget:4.9, p2pTarget:.85, fcrTarget:.87, ahtTarget:960, xferSurveyRed:.55, transferMax:.12, resQual:.83, acqQual:.5,
  defaultDays:{w:22,s:22,a:0,l:0},
  incentive:[[500,1750],[1000,3250],[2000,4750],[3000,5000],[3500,5100],[4000,5250],[4500,5750],[5000,6250],[5500,6500],[6000,7000],[6500,7500],[7000,8000]],
  kicker:{start:7000,rate:.035,fx:60.59},
  kpiBands:[[.95,5250],[.9,5000],[.87,4500],[.85,2500],[.8,1975]],
- weights:{csat:.2,aht:.25,vrr:.25,p2p:.15,transfer:.05,absence:.05,late:.05}
+ weights:{csat:.15,aht:.25,vrr:.30,p2p:.15,transfer:.05,absence:.05,late:.05}
 };
 /* ============================================================ */
 const GROUPS=[
@@ -315,10 +315,9 @@ aht:v=>tier(v,[[960,1],[969,.9],[979,.8],[989,.7],[999,.6]],-1,.5),
 csat:v=>tier(v,[[4.96,1.1],[4.93,1],[4.89,.9],[4.85,.8]],1,.5),
 trf:v=>tier(v,[[.12,1.1],[.129,1],[.139,.9],[.145,.8],[.149,.7]],-1,.5),
 pay:v=>tier(v,[[.87,1.1],[.83,1],[.8,.9],[.77,.8],[.75,.7],[.73,.6]],1,.5)};
-const vrrScore=(v,k)=>{if(!ok(v))return NaN;
-if(k==="t")return v>=.97?1.1:v>=.94?1:v>=.92?.9:v>=.9?.8:v>=.871?.7:.5;
-if(k==="m")return v>=.93?1.1:v>=.9?1:v>=.88?.9:v>=.85?.8:v>=.82?.7:.5;
-return v>=.91?1.1:v>=.87?1:v>=.85?.9:v>=.82?.8:v>=.801?.7:.5};
+const vrrScore=v=>!ok(v)?NaN:v>=.97?1.1:v>=.95?1:v>=.93?.9:v>=.91?.8:v>=.89?.7:v>=.75?.6:.5;
+const absScore=n=>n===0?1:n===1?.75:n===2?.5:0;
+const lateScore=n=>n===0?1:n===1?.75:n===2?.5:.25;
 const vrrC=(v,a)=>!ok(v)?"":v<a.red?"miss":v<a.org?"orange":"";
 const pcC=v=>!ok(v)?"":v<CFG.acqTarget-.5?"miss":v<CFG.acqTarget?"orange":"";
 const below=(v,t)=>ok(v)&&v<t?"miss":"";
@@ -343,23 +342,20 @@ const tot=ok(acq)&&ok(ren)?acq+ren:NaN,pc=ok(acq)&&ok(ans)&&ans?acq/ans:NaN;
 const miss=ok(pc)?(pc<CFG.acqTarget?CFG.acqTarget*ans-acq:0):NaN;
 let inc=NaN;if(ok(book)){inc=0;CFG.incentive.forEach(([k,v])=>{if(book>=k)inc=v})}
 const kick=ok(book)?Math.round(Math.max(book-CFG.kicker.start,0)*CFG.kicker.rate*CFG.kicker.fx*100)/100:NaN;
-const q1=ok(take)&&ok(csat)&&ok(pc)?(take>=CFG.takeTarget&&csat>=CFG.csatTarget&&pc>=CFG.acqTarget):null;
-const d1=[qline("Take rate",P(take),"min "+P(CFG.takeTarget),take>=CFG.takeTarget),qline("CSAT",N(csat,2),"min "+N(CFG.csatTarget,2),csat>=CFG.csatTarget),qline("$/call",$(pc),"min "+$(CFG.acqTarget),pc>=CFG.acqTarget)];
+const q1=ok(take)&&ok(res)&&ok(pc)?(take>=CFG.takeTarget&&res>=CFG.resQual&&pc>=CFG.acqQual):null;
+const d1=[qline("Take rate",P(take),"min "+P(CFG.takeTarget),take>=CFG.takeTarget),qline("Resolution",P(res),"min "+P(CFG.resQual),res>=CFG.resQual),qline("$/call",$(pc),"min "+$(CFG.acqQual),pc>=CFG.acqQual)];
 $id("sales").innerHTML="<thead><tr><th>METRIC</th><th style='text-align:right'>VALUE</th></tr></thead><tbody>"+
 row3("ACQ",$(acq))+row3("RENEWAL",$(ren))+row3("TOTAL",$(tot))+
 row3("$/CALL",$(pc),undefined,pcC(pc))+row3("Missing ACQ (target $"+CFG.acqTarget.toFixed(2)+"/call)",$(miss),undefined,below(pc,CFG.acqTarget))+row3("INCENTIVES",$(inc))+row3("KICKER",$(kick))+row3("QUALIFIED?",badge(q1,d1))+"</tbody>";
 const W=CFG.weights;
 const s=[sc.aht(aht),sc.csat(csat),vrrScore(res,cur.key),sc.trf(xfer),sc.pay(pay)];
-const abn=n=>n===0?1:n===1?.75:n===2?.5:0;
-const pcnt=s.every(ok)?s[1]*W.csat+s[0]*W.aht+s[2]*W.vrr+s[4]*W.p2p+s[3]*W.transfer+abn(days.a)*W.absence+abn(days.l)*W.late:NaN;
+const pcnt=s.every(ok)?s[1]*W.csat+s[0]*W.aht+s[2]*W.vrr+s[4]*W.p2p+s[3]*W.transfer+absScore(days.a)*W.absence+lateScore(days.l)*W.late:NaN;
 const mult=days.s?Math.min(1,days.w/days.s):NaN;
 const sp=v=>ok(v)?(v*100).toFixed(2)+"%":"—";
-const ab=n=>sp(abn(n));
 const pr=Math.round(pcnt*1e6)/1e6;
 const initial=ok(pr)?kpiAmt(pr):NaN;
-const q2=ok(pr)&&ok(take)?(take>=CFG.takeTarget&&initial>0):null;
-const d2=[qline("Take rate",P(take),"min "+P(CFG.takeTarget),take>=CFG.takeTarget)];
-if(ok(initial)&&initial<=0)d2.push(qline("Initial KPI",$(initial),"must be above $0",false));
+const q2=ok(take)&&ok(res)?(take>=CFG.takeTarget&&res>=CFG.resQual):null;
+const d2=[qline("Take rate",P(take),"min "+P(CFG.takeTarget),take>=CFG.takeTarget),qline("Resolution",P(res),"min "+P(CFG.resQual),res>=CFG.resQual)];
 const ro=unlocked?"":" readonly";
 const inp=(id,v)=>`<input class="edit" type="text" inputmode="decimal" id="${id}" value="${raw[id]!==undefined?raw[id]:v}"${ro}>`;
 $id("kpi").innerHTML="<thead><tr><th>METRIC</th><th style='text-align:right'>ACTUAL</th><th style='text-align:right'>SCORE</th></tr></thead><tbody>"+
@@ -991,8 +987,7 @@ function kpiPct(a){
 const g=k=>num(k,a),d=effDays(a.id),W=CFG.weights;
 const s=[sc.aht(g("Voice Answered AHT")),sc.csat(g("Voice CSAT")),vrrScore(g("Voice Agent Resolution"),a.key),sc.trf(g("Voice Handled Transfer % (calibrated)")),sc.pay(g("Status - Pay to Performance"))];
 if(!s.every(ok))return NaN;
-const abn=n=>n===0?1:n===1?.75:n===2?.5:0;
-return s[1]*W.csat+s[0]*W.aht+s[2]*W.vrr+s[4]*W.p2p+s[3]*W.transfer+abn(d.a)*W.absence+abn(d.l)*W.late}
+return s[1]*W.csat+s[0]*W.aht+s[2]*W.vrr+s[4]*W.p2p+s[3]*W.transfer+absScore(d.a)*W.absence+lateScore(d.l)*W.late}
 
 const trophy=(k,c1,c2)=>`<svg viewBox="0 0 64 64" class="tro" data-celebrate><defs><linearGradient id="tg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M18 6h28v16a14 14 0 0 1-28 0z" fill="url(#tg${k})"/><path d="M18 11H8c0 10 5 16 12 17M46 11h10c0 10-5 16-12 17" fill="none" stroke="url(#tg${k})" stroke-width="3.5" stroke-linecap="round"/><rect x="28" y="34" width="8" height="12" fill="url(#tg${k})"/><rect x="20" y="46" width="24" height="8" rx="2" fill="url(#tg${k})"/><rect x="16" y="54" width="32" height="5" rx="2" fill="url(#tg${k})"/><path d="M32 11l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" fill="#fff" opacity=".55"/></svg>`;
 const TRO={1:["#fff1a8","#d19a00"],2:["#ffffff","#8e98a6"],3:["#f3b57a","#8a4d1b"]};
